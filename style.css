@@ -50,3 +50,12 @@ h3{margin-top:23px}
 .pi #setup .buttons button{padding:8px;font-size:14px}
 .pi #feedback:empty{display:none}
 .pi .hero{font-size:76px}
+.pi{display:flex;flex-direction:column;align-items:stretch;gap:0}
+.pi.playing #setup{order:2}
+.pi .games{padding:15px}
+.pi .games a{color:var(--lime);font-weight:600;font-size:14px}
+.pi #camera{margin-top:10px;width:100%}
+.pi .games select{min-width:0;max-width:100%}
+.pi #challenge{color:#c0eee0}
+.pi #pad{display:block;width:min(100%,340px);margin:12px auto 0;cursor:crosshair;touch-action:manipulation}
+.pi #entry button{min-height:42px}

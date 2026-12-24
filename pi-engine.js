@@ -1,6 +1,6 @@
 // Shared detector and game rules, with the camera owner running on the Pi.
 const Dart=require('./core');
-const Game=require('./game');
+const Game=require('./practice');
 const starter=require('./weights');
 
 function options(env=process.env){
@@ -125,7 +125,7 @@ class Station {
       pixels:this.tracker?Math.round(this.tracker.scale*340):0,
       marker:this.pending?.hit.pixel||g.turn.at(-1)?.pixel||null};
   }
-  handle({action,points,point,target,players,value}){
+  handle({action,points,point,target,players,value,drill}){
     const g=this.game,p=this.pending;
     let message='';
     switch(action){
@@ -134,7 +134,7 @@ class Station {
       case 'pause':this.tracker=this.pending=null;break;
       case 'new':
         if(![0,301,501].includes(target)||![1,2].includes(players))throw Error('Invalid game.');
-        this.game=new Game(target,players);this.pending=null;
+        this.game=new Game(target,players,drill);this.pending=null;
         if(this.tracker)this.tracker.reset(this.tracker.empty);
         break;
       case 'review':this.reviewAll=value===true;break;

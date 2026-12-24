@@ -2,6 +2,49 @@
 
 The Pi handles capture and machine learning. No browser, monitor, laptop or GPU is needed during play. Hardware speed and real dart accuracy are unverified. The automated checks use synthetic pixels.
 
+## Three-camera ring
+
+Use the [10-page ring manual](DartCam-Ring.pdf) for the integrated version. The original single-camera setup remains the default. The new design uses a Pi 4, an uncut LED kit on its own supply and three USB cameras with one view per device. A desktop or phone can run the manual [practice page](DartCam-Practice.html) without the Pi. Download the HTML and open it in a browser.
+
+### Check the cameras on the table
+
+The [HBVCAM 100° OV9732 kit](https://www.hbvcam.com/products/hbvcam-ov9732-100-degrees-3pcs-1mp-camera-module-for-autodarts-scoring-system.html) is a candidate. Confirm three simultaneous Linux UVC capture devices, MJPEG, usable close focus, cable length and current demand before ordering. A camera switcher or single mosaic stream will not work. Test USB stability before committing to a particular mount. Use a suitable self-powered hub if peripheral current exceeds the Pi budget.
+
+1. Complete **Install once** below through `bash install-pi.sh --boot`. Connect all three cameras. Run the following from the same project folder as your normal user after the first install.
+
+```bash
+bash setup-ring.sh
+```
+
+2. The helper selects three distinct USB capture nodes by port, stops the service briefly and opens all three with FFmpeg. A passing probe reads 12 grayscale frames per camera. On probe failure it starts the old service and leaves the settings unchanged. A successful run writes `~/.dartcam/camera.env` and saves any previous file as `camera.env.backup`. Run after finishing a game because restarting clears scores.
+3. Scan the printed private link on the same trusted Wi-Fi. Cover one camera at a time. Switch A, B and C and refresh each still. Verify three different pictures. Label the cables and leave the USB ports unchanged. Check stability for ten minutes with the light on before mounting.
+4. If auto-selection fails, inspect `v4l2-ctl --list-devices`, `ls -l /dev/v4l/by-path/*index0` and the formats on each camera. Supply three capture paths in the desired order. For example, only if your nodes match, use `bash setup-ring.sh /dev/video0 /dev/video2 /dev/video4`. By-path names stay tied to the ports. Avoid metadata nodes.
+5. Default ring settings request 1280×720 MJPEG at five analyzed frames/s per view. For a lighter load try `DART_SIZE=640x480 DART_FPS=4 bash setup-ring.sh` if supported. Try `DART_FORMAT=auto` if the cameras lack MJPEG. Lowering analysis FPS alone does not reduce USB capture bandwidth. Inspect the actual picture and avoid clipped doubles.
+6. For foreground use after installing dependencies, stop the service and run `DART_DEVICES=/dev/video0,/dev/video2,/dev/video4 node pi.js --check` followed by the same command without `--check`. Substitute your own paths. To restore single-camera service remove the DART_DEVICES line from the service environment file, check the remaining settings and run `sudo systemctl restart dartcam`.
+
+### Calibrate and play
+
+- Fit the ring. Select A, **Calibrate**, then tap the **outside edge at the middle of double 20, 6, 3 and 11**. Do the same on B and C. Rotated images are fine. Mirrored views will fail. Check the green rings and wires over the whole board. Only start with the board empty. Repeat if cameras shift, USB order changes or the ring is refitted.
+- Each view has its own perspective transform, change threshold, endpoint model and training rows in `~/.dartcam/ring.json`. Four points correct perspective only. Curved wire mismatches require a lower-distortion lens or a different angle. Check focus on both the nearest and farthest double.
+- Detection groups estimates over 600 ms. Two confident predictions must name the same bed, lie within 6 mm of each other and each be at least 2 mm from a wire to post automatically. This is voting on board-plane points. It does not triangulate the dart in 3D. Disagreements without a qualifying pair go to review. A completely missed dart needs manual entry.
+- Turn on **Review every dart** initially. Tap the true entry on the clearest view to teach that camera. Accept keeps the proposed bed. Ignore labels candidate detections as false alarms. Pull darts together and wait for two cameras to see the board clear. If the turn sticks, use **Next visit** with the board empty. A lost camera disarms the ring. Verify alignment before restarting.
+- A bench test and ideal pinhole simulation cannot measure field accuracy. Record correct automatic calls, incorrect automatic calls, reviews, missed darts, false alarms and retrieval errors on separate real throws. Compare the proposed score with the actual bed before correcting it.
+
+## Phone practice and export
+
+Use **New game** to start a selected mode. The local app supports free practice, 301 and 501 for one or two players. The solo drills use the same score inputs as a regular game.
+
+| Drill | Goal |
+| --- | --- |
+| Around the clock | Hit 1 through 20 in order, any multiplier, then either bull. |
+| Doubles ladder | Throw three at each double from D1 through D20. Count hits over 60 darts. |
+| Treble 20 sprint | Score as many T20s as possible in 30 throws. |
+| Finish 40, 61, 81, 121 or 170 | Double out in one visit. A bust or unsuccessful visit resets the attempt on advance. |
+
+Open **Enter a score** to tap a bed or use the selectors. Use **Export CSV** before a new game or shutdown. The download contains corrected throws, raw dart points, visit-level win and bust flags. It excludes images and calibration. A bust cancels all points for that visit in countdown play.
+
+To try the phone workflow without any camera, run `node pi.js --practice` on a computer with Node.js 18+ and open the displayed private Wi-Fi URL. Stop the regular service first if it already uses port 8765. A standalone offline alternative is included as `DartCam-Practice.html`. For development run `node build-practice.js` after changing the shared UI or engine and `node --test ring-test.js` to verify it.
+
 ## What you need
 
 - Raspberry Pi 4 Model B, 1 GB or more, a suitable 5 V / 3 A USB-C supply and a spare 16 GB or larger microSD. If you already own a 3B+, try the low-load profile below before buying another board.
@@ -34,7 +77,7 @@ bash install-pi.sh --boot
 
 ## Camera troubleshooting
 
-Stop the service before direct camera checks. The check reads eight frames without saving images.
+Stop the service before direct camera checks. The check reads twelve frames per device without saving images.
 
 ```bash
 sudo systemctl stop dartcam

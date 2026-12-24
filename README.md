@@ -1,10 +1,24 @@
 # DartCam ML
 
-A single USB webcam watches a steel-tip dartboard. A Raspberry Pi or laptop finds new darts and calculates scores. A phone on the same Wi-Fi displays the current visit, remaining points and recent turns. You can enable score controls on the phone.
+A Raspberry Pi watches a steel-tip dartboard and sends scores to a phone over local Wi-Fi. Choose the removable three-camera light ring or use a single webcam. A standalone practice app also works without any hardware.
 
-**Prototype.** The bundled model is trained on simulated dart silhouettes. Real board accuracy is unmeasured. No YouTube footage, API keys or private recordings are bundled.
+**Prototype.** The starter model learned from simulated silhouettes. Real-world scoring accuracy, physical fit and Pi throughput are unmeasured. The project includes no private recordings or YouTube footage.
 
-[Download the complete ZIP](https://github.com/bkang7182/dartcam-ml/archive/refs/heads/main.zip) · [Illustrated build guide](DartCam-Build-Guide.pdf) · [Full-size drilling template](DartCam-Corner-Template.pdf)
+[Get the ZIP](https://github.com/bkang7182/dartcam-ml/archive/refs/heads/main.zip) · [Three-camera build manual](DartCam-Ring.pdf) · [Pi setup](PI.md#three-camera-ring) · [Download the offline practice app](https://github.com/bkang7182/dartcam-ml/raw/refs/heads/main/DartCam-Practice.html)
+
+## Light ring and three USB cameras
+
+The [10-page illustrated guide](DartCam-Ring.pdf) has a linked parts list on page 2 and full-size hole guides on page 10. Three matching rails at 2, 6 and 10 o’clock carry the cameras. Three wing nuts release the assembly with the lights and cameras still attached. It uses two full vinyl lengths and an uncut 78-inch LED strip. The only power tool is a drill. Use a hand saw or precut wood. This design takes inspiration from [Target OMNI](https://www.targetdarts.com/us/omni-auto-scoring-system-us) and runs independently.
+
+1. **Check before buying.** The [HBVCAM OV9732 100° three-camera kit](https://www.hbvcam.com/products/hbvcam-ov9732-100-degrees-3pcs-1mp-camera-module-for-autodarts-scoring-system.html) was listed at $28 with a hub. Confirm three simultaneous Linux UVC streams and clear focus at 9–19 inches. The kit is unverified. Estimated priced items total $52.66 including cameras, vinyl, LEDs, wood, wood screws and two packs of ties. Add quick-release bolts, wing nuts, washers, camera mounts, protection, Pi, supply, storage, taxes and shipping as needed.
+2. **Test first.** Follow [the Pi instructions](PI.md#three-camera-ring). Run `bash install-pi.sh --boot` and then `bash setup-ring.sh`. Confirm three distinct images before drilling. Scan the private QR and calibrate each view. Start on an empty board.
+3. **Play.** The Pi checks for agreement between two views before automatically scoring. Review uncertain throws on the phone. Use the practice drills below or play 301 or 501. Export the current game as CSV before resetting.
+
+## Try the app now
+
+Open **DartCam-Practice.html** from the extracted ZIP in a browser. Choose **Finish 61**, press **New game**, and enter T15 followed by D8. Try the tappable board, undo and CSV export. There are also Around the Clock, Doubles Ladder, Treble 20 Sprint and checkout scenarios from 40 to 170. The standalone file is for manual play. Run `node pi.js --practice` to share a manual session over trusted Wi-Fi.
+
+## Single-camera alternatives
 
 ## Raspberry Pi • headless USB webcam
 
@@ -14,7 +28,7 @@ On Raspberry Pi OS Lite, connect a Linux UVC webcam and run `bash install-pi.sh 
 
 Start at 720p and 6 analyzed frames/s on a Pi 4. Physical Pi throughput and accuracy remain unmeasured. Run `node pi-test.js` for the simulated camera pipeline. [PI.md](PI.md) covers the real camera check and lower-load settings.
 
-## Parts budget
+## Single-camera parts budget
 
 The [11-page illustrated manual](DartCam-Build-Guide.pdf) has the camera setup steps, numbered assembly diagrams and links to the parts. Use the new [full-size corner pair](DartCam-Corner-Template.pdf) for a centered 24-inch backer with an 18-inch cleat. The screw centers now sit farther out toward the sides. Check actual rail clearance first. If you already drilled the previous layout and it fits securely, keep those holes.
 
@@ -38,7 +52,7 @@ Lighting and mounting hardware total **$22.17** before tax. The card is an extra
 
 For a quick offline demo you can also open `index.html` directly. Use the Node launcher for Wi-Fi and the camera console. Export a CSV before closing or switching sources. Scores are held in memory.
 
-## Build it in an afternoon
+## Single-camera assembly
 
 The [illustrated PDF](DartCam-Build-Guide.pdf) includes a bill of materials, cut list, front and section drawings, camera views, wiring instructions and score verification. The [corner template](DartCam-Corner-Template.pdf) fits a centered board on a 24-inch square plywood backer. Print on US Letter at 100% and check both ruler marks before drilling. Use the two mirrored templates on diagonally opposite corners.
 

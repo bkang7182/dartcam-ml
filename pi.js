@@ -5,7 +5,8 @@ const os=require('node:os');
 const path=require('node:path');
 const crypto=require('node:crypto');
 const {spawn,spawnSync}=require('node:child_process');
-const {Station,command,options,assembler}=require('./pi-engine');
+const {Station,command,assembler}=require('./pi-engine');
+const {Ring,cameras}=require('./ring');
 const port=8765;
 const dir=path.join(os.homedir(),'.dartcam');
 const file=key=>path.join(dir,key);
@@ -50,9 +51,14 @@ function handler(engine,key){
     if(req.method==='GET'){
       if(files.includes(route))return send(200,fs.readFileSync(path.join(__dirname,route)),
         route.endsWith('js')?'text/javascript':route.endsWith('css')?'text/css':'text/html; charset=utf-8');
-      if(route==='score')return send(200,engine.state());
-      if(route==='still'){
-        const frame=engine.pending?.frame||engine.latest;
+      if(route==='score')return send(200,{...engine.state(),manual:!!engine.manual});
+      if(route==='session.csv'){
+        res.setHeader('Content-Disposition','attachment; filename="dartcam.csv"');
+        return send(200,engine.game.csv(),'text/csv;charset=utf-8');
+      }
+      if(/^still(?:-[012])?$/.test(route)){
+        const index=Number(route.split('-')[1]||0);
+        const frame=engine.frame?engine.frame(index):engine.pending?.frame||engine.latest;
         if(!frame)return send(503,{error:'No frame yet'});
         res.setHeader('X-Revision',String(engine.rev));
         return send(200,frame,'application/octet-stream');
@@ -66,7 +72,9 @@ function handler(engine,key){
       for await(const part of req){data+=part;if(data.length>2048)return send(413,{});}
       const input=JSON.parse(data);
       if(input.rev!==engine.rev)return send(409,{error:'Score changed. Check the latest visit.'});
-      return send(200,engine.handle(input));
+      const result=engine.handle(input);
+      result.state.manual=!!engine.manual;
+      return send(200,result);
     }catch(e){
       return send(400,{error:e.code?'Cannot save settings. Check disk permissions.':e.message});
     }
@@ -80,8 +88,11 @@ function readKey(){
   return token;
 }
 function links(key){
-  const ips=Object.values(os.networkInterfaces()).flat().filter(n=>!n.internal&&n.family==='IPv4'&&
+  let interfaces={};
+  try{interfaces=os.networkInterfaces();}catch{console.log("Network addresses unavailable. Use the local link on this computer.");}
+  const ips=Object.values(interfaces).flat().filter(n=>!n.internal&&n.family==='IPv4'&&
     /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(n.address));
+  console.log('This computer • http://127.0.0.1:'+port+'/'+key+'/');
   if(!ips.length)console.log('No private IPv4 address yet. Connect to Wi-Fi and run node pi.js --link again.');
   for(const {address} of ips){
     const url='http://'+address+':'+port+'/'+key+'/';
@@ -89,35 +100,53 @@ function links(key){
     spawnSync('qrencode',['-t','ANSIUTF8',url],{stdio:'inherit'});
   }
 }
-function main(){
-  const config=options();
-  if(process.argv.includes('--check')){
+// Run all probes together: a sequential check can miss a saturated hub.
+function probe(config,launch=spawn){
+  return new Promise((resolve,reject)=>{
     const args=command(config);
-    args.splice(-1,0,'-frames:v','8');
-    const n=config.width*config.height*8;
-    const r=spawnSync('ffmpeg',args,{timeout:20000,maxBuffer:n+1024});
-    if(r.status!==0||r.stdout?.length!==n){
-      console.error(r.error||r.stderr?.toString()||'No camera. See PI.md.');
-      process.exitCode=1;return;
-    }
-    console.log('Camera OK • 8 frames • '+config.width+'x'+config.height);
+    args.splice(-1,0,'-frames:v','12');
+    const child=launch('ffmpeg',args,{stdio:['ignore','pipe','inherit']});
+    const timer=setTimeout(()=>child.kill('SIGKILL'),20000);
+    let bytes=0;
+    child.stdout.on('data',b=>{bytes+=b.length;});
+    child.on('error',reject);
+    child.on('close',code=>{
+      clearTimeout(timer);
+      if(code!==0||bytes!==config.width*config.height*12)
+        reject(Error('Capture failed on '+config.device+'. Check the node, MJPEG mode, power and bandwidth.'));
+      else resolve(config.device+' • 12 frames OK');
+    });
+  });
+}
+async function main(){
+  const manual=process.argv.includes('--practice');
+  const configs=manual?cameras({}):cameras(),multi=configs.length===3;
+  if(process.argv.includes('--check')){
+    const stats=await Promise.allSettled(configs.map(c=>probe(c)));
+    for(const result of stats)console.log(result.value||result.reason.message);
+    if(stats.some(r=>r.status==='rejected'))process.exitCode=1;
     return;
   }
   const key=readKey();
   if(process.argv.includes('--link'))return links(key);
-  const saved=fs.existsSync(file('settings.json'))?JSON.parse(fs.readFileSync(file('settings.json'),'utf8')):{};
-  const engine=new Station(config,saved,settings=>{
-    fs.writeFileSync(file('settings.tmp'),JSON.stringify(settings),{mode:0o600});
-    fs.renameSync(file('settings.tmp'),file('settings.json'));
-  });
+  const settings=multi?'ring.json':'settings.json';
+  const saved=fs.existsSync(file(settings))?JSON.parse(fs.readFileSync(file(settings),'utf8')):{};
+  function persist(data){
+    fs.writeFileSync(file(settings+'.tmp'),JSON.stringify(data),{mode:0o600});
+    fs.renameSync(file(settings+'.tmp'),file(settings));
+  }
+  const engine=multi?new Ring(configs,saved,persist):new Station(configs[0],saved,persist);
+  engine.manual=manual;
   const server=http.createServer(handler(engine,key));
   server.listen(port,'0.0.0.0',()=>{
-    console.log('DartCam headless • '+config.device+' • '+config.width+'x'+config.height);
+    console.log(manual?'DartCam • manual practice':'DartCam • '+configs.map(c=>c.device).join(' / '));
     if(!process.argv.includes('--service'))links(key);
-    const stop=startCamera(config,engine);
-    function close(){stop();server.close();server.closeAllConnections();}
+    const stops=manual?[]:configs.map((cfg,i)=>startCamera(cfg,multi?{
+      ingest:frame=>engine.ingest(i,frame),disconnect:()=>engine.disconnect(i)
+    }:engine));
+    function close(){stops.forEach(stop=>stop());server.close();server.closeAllConnections();}
     process.once('SIGINT',close);process.once('SIGTERM',close);
   });
 }
-if(require.main===module)main();
-module.exports={handler,startCamera};
+if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1;});
+module.exports={handler,startCamera,probe};

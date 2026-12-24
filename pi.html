@@ -1,7 +1,20 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101518"><title>DartCam • Practice room</title><link rel="stylesheet" href="style.css"><body>
 <header><div class="logo"><i></i>Dart<span>Cam</span></div><div class="cap" id="status">Pi • connecting</div></header><main class="mobile pi">
+<section class="card games">
+<div class="row"><h2>Practice room</h2><a href="session.csv" download="dartcam.csv">Export CSV</a></div>
+<div class="buttons"><select id="target" aria-label="Game">
+<option value="0">Free practice</option><option>301</option><option>501</option>
+<optgroup label="Training"><option value="clock">Around the clock</option>
+<option value="doubles">Doubles ladder</option><option value="trebles">Treble 20 sprint</option></optgroup>
+<optgroup label="One-visit checkouts"><option value="40">Finish 40</option><option value="61">Finish 61</option>
+<option value="81">Finish 81</option><option value="121">Finish 121</option><option value="170">Finish 170</option></optgroup>
+</select><select id="players" aria-label="Players"><option value="1">Solo</option><option value="2">2 players</option></select><button id="restart" class="primary">New game</button></div>
+<p id="challenge" hidden></p></section>
 <section class="card" id="setup">
 <h2>Board setup</h2>
+<select id="camera" aria-label="Camera view" hidden>
+<option value="0">Camera A</option><option value="1">Camera B</option><option value="2">Camera C</option>
+</select>
 <p id="tip" role="status">Waiting for a USB camera…</p>
 <canvas id="still" hidden aria-label="Calibration or entry point"></canvas>
 <div class="buttons">
@@ -9,9 +22,7 @@
 </div>
 <div class="buttons"><button id="fix">Fix last tip</button><button id="add">Mark missed tip</button><button id="pause">Pause scoring</button></div>
 <p id="feedback" role="alert"></p>
-<details><summary>Game and detector</summary>
-<div class="buttons"><select id="target" aria-label="Game"><option value="0">Practice</option><option>301</option><option>501</option></select>
-<select id="players" aria-label="Players"><option value="1">Solo</option><option value="2">2 players</option></select><button id="restart">New game</button></div>
+<details><summary>Camera settings</summary>
 <label><input type="checkbox" id="learn"> Review every dart</label>
 <label>Change threshold <input id="sensitivity" type="range" min="15" max="85"><output id="value"></output></label>
 <p id="stats"></p><p>Tap the visible entry point. Accept keeps an estimate, Ignore teaches a false alarm. Scores reset on restart. Calibration and training labels stay on this Pi.</p>
@@ -24,7 +35,8 @@
 <div id="controls">
 <div class="buttons" id="review" hidden><button class="primary" id="accept">Accept</button><button id="skip">Ignore</button></div>
 <div class="buttons"><button id="miss">Miss</button><button id="undo">Undo</button><button id="next">Next visit</button></div>
-<details><summary>Enter a score</summary><div class="buttons"><select id="mult" aria-label="Ring"><option value="S">Single</option><option value="D">Double</option><option value="T">Treble</option></select><select id="sector" aria-label="Number"></select><button id="enter">Add</button></div>
+<details id="entry"><summary>Enter a score</summary><canvas width="800" height="800" id="pad" aria-label="Tap the bed to score, or use the controls below"></canvas>
+<div class="buttons"><select id="mult" aria-label="Ring"><option value="S">Single</option><option value="D">Double</option><option value="T">Treble</option></select><select id="sector" aria-label="Number"></select><button id="enter">Add</button></div>
 <div class="buttons"><button id="outer">25</button><button id="bull">Bull 50</button></div></details></div>
 <h3>Recent visits</h3><div id="history">No visits yet</div>
 </section></main><script src="view.js"></script><script src="core.js"></script><script src="pi-client.js"></script></body></html>
