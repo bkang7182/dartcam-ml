@@ -1,9 +1,9 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const D=require('./core'), model=require('./weights'), Game=require('./game');
-const {sample,rng}=require('./train');
-const {makeServer,port}=require('./server');
-const qr=require('./qr');
+const D=require('../core'), model=require('../weights'), Game=require('../game');
+const {sample,rng}=require('../tools/train');
+const {makeServer,port}=require('../server');
+const qr=require('../qr');
 const fs=require('node:fs');
 test('all wedge centers across all rings',()=>{
   const expected=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
@@ -101,7 +101,7 @@ test('phone routes and opt-in controls via in-process request handler',async t=>
   assert.equal((await call(base+'score')).status,404);
 });
 test('YouTube query filters for Creative Commons HD videos without downloading media',async()=>{
-  const list=await require('./youtube')('amateur darts','dummy',async url=>{
+  const list=await require('../tools/youtube')('amateur darts','dummy',async url=>{
     const params=new URL(url).searchParams;
     assert.equal(params.get('videoLicense'),'creativeCommon');
     assert.equal(params.get('videoDefinition'),'high');

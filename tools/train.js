@@ -1,5 +1,5 @@
 const fs=require('node:fs');
-const D=require('./core');
+const D=require('../core');
 const w=256;
 const blank={weights:Array(10).fill(0),offset:[Array(10).fill(0),Array(10).fill(0)]};
 function rng(seed) {
@@ -65,7 +65,7 @@ function evaluate(seed,n,model) {
 
 if(require.main===module) {
   const model=fit(7182,3200);
-  fs.writeFileSync('weights.js','const starter = '+JSON.stringify(model)+';\nif(typeof module!=="undefined") module.exports=starter;\n');
+  fs.writeFileSync(require('node:path').join(__dirname,'..','weights.js'),'const starter = '+JSON.stringify(model)+';\nif(typeof module!=="undefined") module.exports=starter;\n');
   console.log(evaluate(123456,1000,model));
 }
 module.exports={fit,evaluate,sample,rng};

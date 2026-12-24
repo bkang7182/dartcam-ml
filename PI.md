@@ -4,7 +4,7 @@ The Pi handles capture and machine learning. No browser, monitor, laptop or GPU 
 
 ## Three-camera ring
 
-Use the [10-page ring manual](DartCam-Ring.pdf) for the integrated version. The original single-camera setup remains the default. The new design uses a Pi 4, an uncut LED kit on its own supply and three USB cameras with one view per device. A desktop or phone can run the manual [practice page](DartCam-Practice.html) without the Pi. Download the HTML and open it in a browser.
+Use the [10-page ring manual](DartCam-Ring.pdf) for the integrated version. The original single-camera setup remains the default. The new design uses a Pi 4, an uncut LED kit on its own supply and three USB cameras with one view per device. For a camera-free session see [manual practice](#phone-practice-and-export).
 
 ### Check the cameras on the table
 
@@ -43,7 +43,7 @@ Use **New game** to start a selected mode. The local app supports free practice,
 
 Open **Enter a score** to tap a bed or use the selectors. Use **Export CSV** before a new game or shutdown. The download contains corrected throws, raw dart points, visit-level win and bust flags. It excludes images and calibration. A bust cancels all points for that visit in countdown play.
 
-To try the phone workflow without any camera, run `node pi.js --practice` on a computer with Node.js 18+ and open the displayed private Wi-Fi URL. Stop the regular service first if it already uses port 8765. A standalone offline alternative is included as `DartCam-Practice.html`. For development run `node build-practice.js` after changing the shared UI or engine and `node --test ring-test.js` to verify it.
+To try the phone workflow without any camera, run `node pi.js --practice` on a computer with Node.js 18+ and open the displayed private Wi-Fi URL. Stop the regular service first if it already uses port 8765. To make an offline copy run `node tools/build-practice.js` from the project root. Open the resulting `DartCam-Practice.html` in a browser. Run `node --test tests/ring-test.js` to test the build.
 
 ## What you need
 
@@ -52,6 +52,8 @@ To try the phone workflow without any camera, run `node pi.js --practice` on a c
 - A computer with a microSD reader for first setup and a phone on the same trusted Wi-Fi.
 
 ## Install once
+
+A private checkout requires a GitHub account with access. Alternatively download the ZIP while signed in, copy the extracted project to the Pi, and run the installer in that folder. ZIP installs need a fresh download for updates.
 
 1. Use [Raspberry Pi Imager](https://www.raspberrypi.com/software/) on a **spare** card. Writing the card erases it. Choose Raspberry Pi OS Lite (64-bit). Set the hostname to `dartcam`, choose a username and password or SSH key, configure Wi-Fi and country, and enable SSH. [Official instructions](https://www.raspberrypi.com/documentation/computers/imager.html)
 2. Insert the card with the Pi off. Connect the webcam by USB-A and then power the Pi. On the computer open a terminal and type `ssh YOUR_USERNAME@dartcam.local` using the username from Imager. If needed use the IP from your router.
@@ -106,4 +108,4 @@ The link grants score control and camera snapshot access. Local HTTP is unencryp
 
 Calibration, threshold and the most recent 400 endpoint rows stay in `~/.dartcam/settings.json`. Games are in memory. The private key is in `~/.dartcam/key`. To rotate it, stop the service, move the key to a private backup, restart and run `node pi.js --link`. To start training over move the settings file while stopped. Never commit either file. Desktop and Pi label stores are independent.
 
-To update after a game run `git pull --ff-only` and then `bash install-pi.sh --boot`. Keep the repository in place. The installer writes /etc/systemd/system/dartcam.service. Run `node pi-test.js` for synthetic checks and `node test.js` for shared game and geometry tests.
+To update after a game run `git pull --ff-only` and then `bash install-pi.sh --boot`. Keep the repository in place. The installer writes /etc/systemd/system/dartcam.service. Run `node tests/pi-test.js` for synthetic checks and `node tests/test.js` for shared game and geometry tests.

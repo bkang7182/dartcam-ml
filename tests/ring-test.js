@@ -1,8 +1,8 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {spawn}=require('node:child_process');
-const {Ring,cameras,decide}=require('./ring');
-const {handler,probe}=require('./pi');
-const Session=require('./practice');
+const {Ring,cameras,decide}=require('../ring');
+const {handler,probe}=require('../pi');
+const Session=require('../practice');
 const configs=cameras({DART_DEVICES:'/dev/video0,/dev/video2,/dev/video4',DART_SIZE:'640x480'});
 const empty=new Uint8Array(640*480).fill(72);
 const marks=[[320,42],[518,240],[320,438],[122,240]];
@@ -104,7 +104,7 @@ test('three concurrent FFmpeg pipe probes using generated frames',async t=>{
   assert.equal(stats.length,3);
 });
 test('ideal 100 degree diagonal lens sees the full scoring circle from every planned mount',()=>{
-  const Dart=require('./core');
+  const Dart=require('../core');
   const f=Math.hypot(640,360)/Math.tan(50*Math.PI/180);
   const settings=cameras({DART_DEVICES:'/dev/a,/dev/b,/dev/c'});
   const ring=new Ring(settings);
@@ -130,10 +130,9 @@ test('ideal 100 degree diagonal lens sees the full scoring circle from every pla
   });
   ring.handle({action:'arm',marks});assert.equal(ring.armed,true);
 });
-test('downloadable practice app matches the current UI and starts without a server',async()=>{
-  const fs=require('node:fs'),vm=require('node:vm');
-  const html=fs.readFileSync(__dirname+'/DartCam-Practice.html','utf8');
-  assert.equal(html,require('./build-practice')());
+test('offline practice build starts without a server',async()=>{
+  const vm=require('node:vm');
+  const html=require('../tools/build-practice')();
   const doc={},ctx=new Proxy({},{get:()=>()=>{}});
   for(const [,id] of html.matchAll(/id="([^"]+)"/g))doc[id]={
     children:[],classList:{toggle(){},remove(){}},add(){},getContext(){return ctx;},

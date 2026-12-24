@@ -5,8 +5,8 @@ if [[ $(id -u) == 0 ]]; then echo "Run as your normal user."; exit 1; fi
 sudo apt-get update
 sudo apt-get install -y --no-install-recommends nodejs ffmpeg v4l-utils qrencode
 node -e "if (Number(process.versions.node.split('.')[0]) < 18) throw Error('Use a current Raspberry Pi OS with Node 18 or newer')"
-node pi-test.js
-node --test ring-test.js
+node tests/pi-test.js
+node --test tests/ring-test.js
 v4l2-ctl --list-devices || echo "Connect the webcam."
 if [[ "${1:-}" != "--boot" ]]; then
   echo 'Run node pi.js --check to check the camera, then node pi.js to start.'

@@ -1,6 +1,6 @@
 // In-memory self-test. Works without a camera or a listening socket.
-const {Station,options,command,assembler}=require('./pi-engine');
-const {handler}=require('./pi');
+const {Station,options,command,assembler}=require('../pi-engine');
+const {handler}=require('../pi');
 const fs=require('node:fs');
 const config=options({DART_SIZE:'640x480'});
 const marks=[[320,42],[518,240],[320,438],[122,240]];
@@ -56,8 +56,8 @@ async function run(){
   const cmd={action:'D20',rev:e.rev};
   check((await call('/token/action',cmd,'http://other')).status===403,'foreign origin refused');
   check((await call('/token/action',cmd)).status===200&&(await call('/token/action',cmd)).status===409,'one action per revision');
-  const html=fs.readFileSync(__dirname+'/pi.html','utf8');
-  const scripts=Array.from(html.matchAll(/<script src="(.*?)"/g),m=>fs.readFileSync(__dirname+'/'+m[1],'utf8'));
+  const html=fs.readFileSync(__dirname+'/../pi.html','utf8');
+  const scripts=Array.from(html.matchAll(/<script src="(.*?)"/g),m=>fs.readFileSync(__dirname+'/../'+m[1],'utf8'));
   new Function(scripts.join('\n'));
   for(const [,id] of scripts.join('\n').matchAll(/\$\('([^']+)'\)/g))if(!html.includes('id="'+id+'"'))throw Error(id);
   check(scripts.length===3,'controller scripts and DOM');
