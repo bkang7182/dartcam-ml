@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101518"><title>DartCam • Practice room</title><link rel="stylesheet" href="style.css"><body>
+<header><div class="logo"><i></i>Dart<span>Cam</span></div><div class="cap" id="status">Local scorer</div></header><main class="mobile"><section class="card score">
+<div class="row"><span id="mode" class="cap">Practice</span><span id="player" class="pill">Player 1</span></div>
+<div class="hero" id="points">0</div><div id="caption">Points this visit</div>
+<div id="darts"><b>–</b><b>–</b><b>–</b></div>
+<div class="row stats"><div><small id="metric">Total</small><strong id="total">0</strong></div><div><small>3-dart avg</small><strong id="avg">–</strong></div><div><small>Visit</small><strong id="visit">0</strong></div></div>
+<div class="notice" id="notice" role="status">Ready</div>
+<div id="controls">
+<div class="buttons" id="review" hidden><button class="primary" id="accept">Accept</button><button id="skip">Ignore</button></div>
+<div class="buttons"><button id="miss">Miss</button><button id="undo">Undo</button><button id="next">Next visit</button></div>
+<details><summary>Enter a score</summary><div class="buttons"><select id="mult" aria-label="Ring"><option value="S">Single</option><option value="D">Double</option><option value="T">Treble</option></select><select id="sector" aria-label="Number"></select><button id="enter">Add</button></div>
+<div class="buttons"><button id="outer">25</button><button id="bull">Bull 50</button></div></details></div>
+<h3>Recent visits</h3><div id="history">No visits yet</div>
+</section></main><script src="view.js"></script><script src="phone.js"></script></body></html>
