@@ -1,0 +1,11 @@
+node_modules/
+.env*
+*.mp4
+*.mov
+*.webm
+*.avi
+*.mkv
+*.csv
+*.local.json
+clips/
+.DS_Store
