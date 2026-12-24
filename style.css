@@ -39,3 +39,14 @@ h3{margin-top:23px}
 #seek{width:75%}.mobile{max-width:530px}.mobile .score{width:100%}
 [hidden]{display:none!important}
 @media(max-width:850px){main{display:block}.score{width:100%;min-width:0;position:static}.card{padding:15px}.hero{font-size:100px}button,select{font-size:14px}header{padding-top:14px}}
+
+.pi{display:block;max-width:640px}
+.pi .score{position:static}
+.pi #still{width:100%;display:block;cursor:crosshair;margin-top:12px;border-radius:8px}
+.pi #feedback{color:#ffda81}
+.pi #tip{color:#c5f76b}
+.pi details{margin-top:14px}
+.pi #setup{padding:14px}
+.pi #setup .buttons button{padding:8px;font-size:14px}
+.pi #feedback:empty{display:none}
+.pi .hero{font-size:76px}

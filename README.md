@@ -1,12 +1,20 @@
 # DartCam ML
 
-A single USB webcam watches a steel-tip dartboard. The laptop finds new darts and calculates scores. A phone on the same Wi-Fi displays the current visit, remaining points and recent turns. You can enable score controls on the phone.
+A single USB webcam watches a steel-tip dartboard. A Raspberry Pi or laptop finds new darts and calculates scores. A phone on the same Wi-Fi displays the current visit, remaining points and recent turns. You can enable score controls on the phone.
 
 **Prototype.** The bundled model is trained on simulated dart silhouettes. Real board accuracy is unmeasured. No YouTube footage, API keys or private recordings are bundled.
 
 [Download the complete ZIP](https://github.com/bkang7182/dartcam-ml/archive/refs/heads/main.zip) · [Illustrated build guide](DartCam-Build-Guide.pdf) · [Full-size drilling template](DartCam-Corner-Template.pdf)
 
-## Try it without a board
+## Raspberry Pi • headless USB webcam
+
+[Pi installation and troubleshooting](PI.md) · [Illustrated manual](DartCam-Build-Guide.pdf) · [Corner templates](DartCam-Corner-Template.pdf)
+
+On Raspberry Pi OS Lite, connect a Linux UVC webcam and run `bash install-pi.sh --boot` in the cloned repo to install packages and enable the camera service. Scan the private QR code in your terminal. Your phone handles setup and scoring corrections. The Pi runs detection even without a browser. Confirm an empty board before each session. The link gives access to camera stills. Use trusted private Wi-Fi.
+
+Start at 720p and 6 analyzed frames/s on a Pi 4. Physical Pi throughput and accuracy remain unmeasured. Run `node pi-test.js` for the simulated camera pipeline. [PI.md](PI.md) covers the real camera check and lower-load settings.
+
+## Desktop mode • try it without a board
 
 1. Extract the whole ZIP. On Windows, double-click **Start-DartCam.cmd**. It uses [Node.js LTS](https://nodejs.org/en/download) with no npm packages. Other systems can run `node server.js` from the extracted folder.
 2. Open [the laptop console](http://127.0.0.1:8765) in current Chrome or Edge if it didn't open automatically. Keep the terminal running.
@@ -17,15 +25,15 @@ For a quick offline demo you can also open `index.html` directly. Use the Node l
 
 ## Build it in an afternoon
 
-The [six-page PDF](DartCam-Build-Guide.pdf) includes a bill of materials, cut list, front and section drawings, camera views, wiring instructions and score verification. The [corner template](DartCam-Corner-Template.pdf) fits a centered board on a 24-inch square plywood backer. Print on US Letter at 100% and check both ruler marks before drilling. Rotate the trimmed template for all four corners.
+The [illustrated PDF](DartCam-Build-Guide.pdf) includes a bill of materials, cut list, front and section drawings, camera views, wiring instructions and score verification. The [corner template](DartCam-Corner-Template.pdf) fits a centered board on a 24-inch square plywood backer. Print on US Letter at 100% and check both ruler marks before drilling. Use the two mirrored templates on diagonally opposite corners.
 
-- Mount a removable vinyl hoop on four small wooden posts secured to the plywood. Put a cuttable, single-color USB LED kit on the inside. Follow its power and cutting instructions. Keep the camera on a separate stand or stable shelf.
+- Mount a removable vinyl hoop on four small wooden posts secured to the plywood. Put a cuttable, single-color LED kit with a separate adapter on the inside. Follow its power and cutting instructions. Keep the camera on a separate stand or stable shelf.
 - Start with the lens **18 inches to the right, 8 inches below and 22 inches forward** of the bull, aimed back at the center. Mirror the physical mount if needed. Keep the image unmirrored. This is a starting geometry, not a tested fixture. Keep people, stands and cables out of the lane.
 - Use a fixed 1080p webcam. Aim for at least 400 pixels across the outer double ring, preferably 600 or more. Check that all doubles are visible. Reduce glare, disable autofocus hunting if possible, and keep lighting steady.
 - Select **Start camera** and allow camera access. Choose the external camera in the selector if multiple cameras are available. With no darts on the board, click the **outside edge at the center of each double** in order **20 → 6 → 3 → 11**. Check the green overlay against the actual wires and bull. Recalibrate if anything moves.
 - Throw one dart at a time, allowing it to settle. Wait for the score or review. Resolve a review before throwing again. Pull all darts together after the visit. If the turn does not advance, use **Board empty** on the cleared board.
 
-## Phone app
+## Phone app for desktop mode
 
 On the laptop expand **Phone scoreboard** and select **Share scores**. Put both devices on a trusted private Wi-Fi network and scan the QR code with the phone. When multiple links appear choose the laptop's Wi-Fi address. Enable **Allow score controls** only if you want the phone to submit scores, resolve reviews or undo darts. To correct an automatic score, undo it and enter the replacement. To teach the actual point, use the laptop view.
 
